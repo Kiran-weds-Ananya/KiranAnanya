@@ -668,6 +668,7 @@ content="summary_large_image">
           <!-- Save the Date: opens Google Calendar with event details pre-filled -->
           <div class="mt-5">
             <a
+              id="save-calendar-link"
               href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Wedding%20of%20Kiran%20%26%20Ananya&amp;dates=20270211T064500Z%2F20270211T071500Z&amp;details=Muhurtham%20between%2012%3A15%20PM%20and%2012%3A45%20PM%20IST.&amp;location=Miami%20Convention%20Center%2C%20Thalakkulathur%2C%20Andikode%2C%20Kozhikode&amp;ctz=Asia%2FKolkata"
               target="_blank"
               rel="noopener noreferrer"
@@ -679,7 +680,7 @@ content="summary_large_image">
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span>Save to Google Calendar</span>
+              <span id="save-calendar-label">Save to Google Calendar</span>
             </a>
           </div>
         </div>
@@ -1012,6 +1013,22 @@ content="summary_large_image">
       );
       revealEls.forEach((el) => observer.observe(el));
 
+
+      /* ----------------------------------------------------------------------
+         PLATFORM-SPECIFIC CALENDAR ACTION
+         Android -> Google Calendar; iOS/iPadOS -> Apple Calendar event (.ics)
+         ---------------------------------------------------------------------- */
+      const saveCalendarLink = document.getElementById('save-calendar-link');
+      const saveCalendarLabel = document.getElementById('save-calendar-label');
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isAppleMobile && saveCalendarLink && saveCalendarLabel) {
+        saveCalendarLink.href = './wedding-invitation.ics';
+        saveCalendarLink.removeAttribute('target');
+        saveCalendarLink.removeAttribute('rel');
+        saveCalendarLabel.textContent = 'Save to Apple Calendar';
+      }
 
       /* ----------------------------------------------------------------------
          4. LIVE COUNTDOWN TO THE WEDDING (11 FEB 2027, 12:15 PM IST)
