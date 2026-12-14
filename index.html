@@ -269,6 +269,27 @@ content="summary_large_image">
     .envelope-open .envelope-letter { transform:translateY(-150px); }
     .envelope-open .envelope-seal { opacity:0; transform:translateX(-50%) scale(.55); }
     .envelope-open .envelope-instruction { opacity:0; }
+
+    /* Use the entire available display after the envelope is opened. */
+    html, body { min-height: 100%; }
+    body.invitation-fullscreen .invitation-sheet {
+      width: 100%;
+      max-width: 680px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      border-radius: 0 !important;
+    }
+    body.invitation-fullscreen .gold-inner-frame {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      border-radius: 0 !important;
+    }
+    :fullscreen { background: #fbf5ea; }
+    :fullscreen body { min-height: 100%; }
     @media (max-height: 650px) { .envelope-scene { height:260px; transform:scale(.88); transform-origin:top center; margin-bottom:-28px; } }
     @media (prefers-reduced-motion: reduce) { #envelope-gate, .envelope-letter, .envelope-flap, .envelope-seal { transition-duration:.01ms; } }
 
@@ -821,6 +842,23 @@ content="summary_large_image">
       // reveals the existing invitation after the opening animation.
       if (envelopeOpenBtn) {
         envelopeOpenBtn.addEventListener('click', () => {
+          // Request browser fullscreen immediately during the user's click.
+          // Use the no-argument form for better compatibility across desktop browsers.
+          const pageRoot = document.documentElement;
+          if (!document.fullscreenElement && typeof pageRoot.requestFullscreen === 'function') {
+            try {
+              const fullscreenRequest = pageRoot.requestFullscreen();
+              if (fullscreenRequest && typeof fullscreenRequest.catch === 'function') {
+                fullscreenRequest.catch((error) => {
+                  console.info('Fullscreen mode was not granted by this browser:', error);
+                });
+              }
+            } catch (error) {
+              console.info('Fullscreen mode is unavailable in this browser:', error);
+            }
+          }
+          document.body.classList.add('invitation-fullscreen');
+
           startRomanticMusic();
           envelopeGate.classList.add('envelope-open');
           soundToggleBtn.hidden = false;
