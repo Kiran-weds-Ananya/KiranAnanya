@@ -604,6 +604,9 @@ content="summary_large_image">
            SECTION 5: CLOSING COMPLIMENTS & BOTTOM LOTUS FLORAL FRAME
            ==================================================================== -->
       <footer class="reveal-section relative px-6 pt-6 pb-20 text-center overflow-hidden">
+        <p class="font-editorial italic text-lg sm:text-xl text-[#6e4b14] mb-2">
+          No functions on the previous day
+        </p>
         <p class="font-editorial italic text-xl sm:text-2xl text-[#4a320e]">
           With best compliments from:
         </p>
@@ -748,12 +751,24 @@ content="summary_large_image">
         });
       }
 
+      // The browser blocks sound autoplay on a fresh page load. Start music
+      // immediately on the visitor's first tap anywhere on the cover.
+      const coverSection = document.getElementById('cover-section');
+      if (coverSection) {
+        coverSection.addEventListener('click', () => {
+          startRomanticMusic();
+        });
+      }
+
+      // This remains the only music control: tap once to pause, tap again to resume.
       soundToggleBtn.addEventListener('click', (event) => {
         event.stopPropagation();
         toggleRomanticMusic();
       });
 
-      openInviteBtn.addEventListener('click', () => {
+      // The main invitation button also starts music and opens the details.
+      openInviteBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
         startRomanticMusic();
         const hostsSection = document.getElementById('hosts-section');
         if (hostsSection) hostsSection.scrollIntoView({ behavior: 'smooth' });
