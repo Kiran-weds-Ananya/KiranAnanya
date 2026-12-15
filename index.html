@@ -573,6 +573,7 @@ content="summary_large_image">
 
           <!-- Clickable Venue Card -> Opens Google Maps -->
           <a
+            id="venue-map-link"
             href="https://www.google.com/maps/search/?api=1&query=Miami+Convention+Centre+Thalakkulathur+Andikode+Kozhikode"
             target="_blank"
             rel="noopener noreferrer"
@@ -785,6 +786,24 @@ content="summary_large_image">
       soundToggleBtn.addEventListener('click', (event) => {
         event.stopPropagation();
         toggleRomanticMusic();
+      });
+
+      // Pause the wedding song when visitors leave the invitation for Maps or Calendar.
+      // The song stays paused when they return; they can resume it from the music icon.
+      const venueMapLink = document.getElementById('venue-map-link');
+      const saveCalendarAction = document.getElementById('save-calendar-link');
+
+      [venueMapLink, saveCalendarAction].forEach((link) => {
+        if (link) {
+          link.addEventListener('click', () => {
+            pauseRomanticMusic();
+          });
+        }
+      });
+
+      // Also pause if the browser switches away from the invitation (e.g. Maps app).
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseRomanticMusic();
       });
 
       // Keep the invitation locked until the first trusted click event.
