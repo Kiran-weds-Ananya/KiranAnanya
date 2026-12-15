@@ -747,11 +747,10 @@ content="summary_large_image">
           await bgAudioEl.play();
           updateSoundUI(true);
         } catch (error) {
-          // A browser may reject playback when the invitation is opened inside
-          // an in-app browser. This does not mean the MP3 is missing. The next
-          // genuine click (including the music icon) can retry playback.
-          console.warn('Music playback was not allowed yet:', error);
+          console.warn('Browser did not allow automatic music playback on this interaction:', error);
           updateSoundUI(false);
+          // This is often a mobile-browser gesture restriction, not a missing MP3.
+          // The visitor can start playback with the visible music button.
         } finally {
           playRequestPending = false;
         }
@@ -827,8 +826,9 @@ content="summary_large_image">
           // Fullscreen is optional; opening the invitation must still continue.
         }
 
-        // Audio is started by the matching click event below, rather than
-        // pointerdown. This is more reliable in mobile and WhatsApp in-app browsers.
+        // Do not start audio on pointerdown: some mobile browsers/WebViews do not
+        // treat this event as an allowed media-playback gesture. Audio is started
+        // from the trusted click event below, matching the working music button.
 
         document.documentElement.classList.remove('invitation-locked');
         document.body.classList.remove('invitation-locked');
@@ -852,17 +852,18 @@ content="summary_large_image">
         passive: true
       });
 
-      // Start the MP3 on the first real click anywhere in the invitation.
-      // Keep the listener if a tap was on the music icon: that icon's own
-      // click handler will start playback, and must not be toggled twice.
-      function startMusicOnFirstClick(event) {
-        if (event.target && event.target.closest && event.target.closest('#sound-toggle')) {
-          return;
-        }
-        document.removeEventListener('click', startMusicOnFirstClick, true);
+      // Start music on the corresponding trusted click. Mobile browsers commonly
+      // permit HTMLAudioElement.play() from click even when pointerdown is rejected.
+      // Capture runs before page controls; ignore the music button itself because
+      // its own click handler already handles play/pause.
+      const startMusicFromFirstClick = (event) => {
+        if (event.target && event.target.closest && event.target.closest('#sound-toggle')) return;
         startRomanticMusic();
-      }
-      document.addEventListener('click', startMusicOnFirstClick, true);
+      };
+      document.addEventListener('click', startMusicFromFirstClick, {
+        capture: true,
+        once: true
+      });
 
       /* ----------------------------------------------------------------------
          2. LIVE FALLING BLUSH-PINK LOTUS PETALS & GOLDEN SPARKLES CANVAS
