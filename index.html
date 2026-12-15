@@ -757,10 +757,32 @@ content="summary_large_image">
         }
       }
 
-      function pauseRomanticMusic() {
+      // Remember whether music was playing before the visitor opened another app/page.
+      // Pausing does not reset currentTime, so playback can continue from the same position.
+      let resumeMusicWhenReturning = false;
+
+      function pauseRomanticMusic(rememberForReturn = false) {
         if (!bgAudioEl) return;
+        if (rememberForReturn && (!bgAudioEl.paused || isPlaying)) {
+          resumeMusicWhenReturning = true;
+        }
         bgAudioEl.pause();
         updateSoundUI(false);
+      }
+
+      async function resumeMusicAfterReturn() {
+        if (!bgAudioEl || !resumeMusicWhenReturning) return;
+        resumeMusicWhenReturning = false;
+        try {
+          // HTMLAudioElement.pause() preserves currentTime; play() resumes from there.
+          await bgAudioEl.play();
+          updateSoundUI(true);
+        } catch (error) {
+          // Some mobile browsers require a fresh tap after returning from another app.
+          // Keep the music paused and let the visitor resume using the music icon.
+          updateSoundUI(false);
+          console.info('Music needs a tap to resume in this browser:', error);
+        }
       }
 
       function toggleRomanticMusic() {
@@ -796,14 +818,18 @@ content="summary_large_image">
       [venueMapLink, saveCalendarAction].forEach((link) => {
         if (link) {
           link.addEventListener('click', () => {
-            pauseRomanticMusic();
+            pauseRomanticMusic(true);
           });
         }
       });
 
       // Also pause if the browser switches away from the invitation (e.g. Maps app).
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) pauseRomanticMusic();
+        if (document.hidden) {
+          pauseRomanticMusic(true);
+        } else {
+          resumeMusicAfterReturn();
+        }
       });
 
       // Keep the invitation locked until the first trusted click event.
