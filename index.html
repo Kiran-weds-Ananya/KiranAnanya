@@ -747,9 +747,11 @@ content="summary_large_image">
           await bgAudioEl.play();
           updateSoundUI(true);
         } catch (error) {
-          console.error('Could not play music2.mp3:', error);
+          // A browser may reject playback when the invitation is opened inside
+          // an in-app browser. This does not mean the MP3 is missing. The next
+          // genuine click (including the music icon) can retry playback.
+          console.warn('Music playback was not allowed yet:', error);
           updateSoundUI(false);
-          showToast('Music unavailable. Please check music2.mp3 in GitHub.');
         } finally {
           playRequestPending = false;
         }
@@ -825,9 +827,8 @@ content="summary_large_image">
           // Fullscreen is optional; opening the invitation must still continue.
         }
 
-        // Start playback directly inside the user's tap gesture so mobile browsers
-        // are more likely to allow audio. Any tap anywhere on the page opens it.
-        startRomanticMusic();
+        // Audio is started by the matching click event below, rather than
+        // pointerdown. This is more reliable in mobile and WhatsApp in-app browsers.
 
         document.documentElement.classList.remove('invitation-locked');
         document.body.classList.remove('invitation-locked');
@@ -850,6 +851,18 @@ content="summary_large_image">
         once: true,
         passive: true
       });
+
+      // Start the MP3 on the first real click anywhere in the invitation.
+      // Keep the listener if a tap was on the music icon: that icon's own
+      // click handler will start playback, and must not be toggled twice.
+      function startMusicOnFirstClick(event) {
+        if (event.target && event.target.closest && event.target.closest('#sound-toggle')) {
+          return;
+        }
+        document.removeEventListener('click', startMusicOnFirstClick, true);
+        startRomanticMusic();
+      }
+      document.addEventListener('click', startMusicOnFirstClick, true);
 
       /* ----------------------------------------------------------------------
          2. LIVE FALLING BLUSH-PINK LOTUS PETALS & GOLDEN SPARKLES CANVAS
