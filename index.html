@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth invitation-locked">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -234,64 +234,35 @@ content="summary_large_image">
     }
 
 
-    /* First-screen wedding envelope: champagne paper, blush lining and gold foil. */
-    body.invitation-locked { overflow: hidden; }
-    #envelope-gate {
-      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center;
-      justify-content: center; padding: 24px 18px;
-      background: radial-gradient(circle at 50% 28%, rgba(255,252,245,.98), rgba(243,228,200,.98) 58%, rgba(229,204,160,.99));
-      transition: opacity .85s ease, visibility .85s ease;
+    /* One balanced calligraphy font for both Kiran and Ananya. */
+    .couple-name {
+      font-family: 'Alex Brush', 'Great Vibes', cursive;
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0;
     }
-    #envelope-gate.is-dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
-    .envelope-stage { width: min(100%, 430px); text-align: center; position: relative; }
-    .envelope-kicker { color: #795719; font: 500 10px/1.5 'Montserrat',sans-serif; letter-spacing: .34em; text-transform: uppercase; margin-bottom: 22px; }
-    .envelope-button { display: block; width: 100%; border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer; text-align: center; }
-    .envelope-scene { height: 300px; position: relative; perspective: 1000px; filter: drop-shadow(0 20px 22px rgba(86,59,19,.17)); }
-    .envelope-letter {
-      position: absolute; left: 9%; right: 9%; top: 24px; height: 238px; z-index: 1;
-      padding: 27px 12px 18px; border: 1px solid rgba(180,130,40,.55); border-radius: 5px;
-      background: linear-gradient(160deg,#fffdf7,#f7ead2); box-shadow: inset 0 0 0 5px rgba(180,130,40,.08);
-      transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .75s ease;
-    }
-    .letter-monogram { font: 400 13px 'Cormorant Garamond',serif; letter-spacing: .28em; color: #9a6b1c; }
-    .letter-names { margin-top: 13px; color: #8c641e; font: 400 clamp(35px,9vw,48px)/1.05 'Great Vibes','Alex Brush',cursive; }
-    .letter-date { margin-top: 12px; color: #6b4c14; font: 500 10px 'Montserrat',sans-serif; letter-spacing: .2em; }
-    .envelope-back { position: absolute; left: 0; right: 0; bottom: 0; height: 205px; z-index: 2; border-radius: 5px; background: linear-gradient(145deg,#e9d5ae,#d9bd87); border: 1px solid rgba(180,130,40,.65); }
-    .envelope-front { position: absolute; inset: auto 0 0; height: 190px; z-index: 4; overflow: hidden; }
-    .envelope-front:before, .envelope-front:after { content:''; position:absolute; bottom:0; width:0; height:0; border-style:solid; }
-    .envelope-front:before { left:0; border-width:0 0 190px 50%; border-color:transparent transparent #e6d0a7 transparent; }
-    .envelope-front:after { right:0; border-width:190px 0 0 50%; border-color:transparent transparent transparent #f0dfbd; }
-    .envelope-flap { position:absolute; left:0; right:0; top:95px; height:110px; z-index:5; transform-origin:top center; transform-style:preserve-3d; transition:transform .85s ease; }
-    .envelope-flap:before { content:''; position:absolute; inset:0; background:linear-gradient(145deg,#f7e8c9,#e3c995); clip-path:polygon(0 0,100% 0,50% 100%); border-top:1px solid rgba(180,130,40,.5); }
-    .envelope-seal { position:absolute; left:50%; top:143px; z-index:6; transform:translateX(-50%); width:48px; height:48px; border-radius:50%; display:grid; place-items:center; color:#fff8e9; background:radial-gradient(circle at 35% 30%,#e8c56b,#a97820 72%); border:2px solid #f7e7bd; box-shadow:0 3px 9px rgba(91,61,17,.25); font:400 25px 'Great Vibes',cursive; transition:opacity .3s ease, transform .5s ease; }
-    .envelope-instruction { margin-top: 23px; color:#795719; font:500 10px 'Montserrat',sans-serif; letter-spacing:.25em; text-transform:uppercase; }
-    .envelope-open .envelope-flap { transform:rotateX(180deg); z-index:0; }
-    .envelope-open .envelope-letter { transform:translateY(-150px); }
-    .envelope-open .envelope-seal { opacity:0; transform:translateX(-50%) scale(.55); }
-    .envelope-open .envelope-instruction { opacity:0; }
 
-    /* Use the entire available display after the envelope is opened. */
-    html, body { min-height: 100%; }
-    body.invitation-fullscreen .invitation-sheet {
-      width: 100%;
-      max-width: 680px;
-      min-height: 100vh;
-      min-height: 100svh;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      border-radius: 0 !important;
+    /* Lock the cover in place until the visitor taps it. */
+    html.invitation-locked {
+      height: 100%;
+      overflow: hidden !important;
+      overscroll-behavior: none;
     }
-    body.invitation-fullscreen .gold-inner-frame {
-      min-height: 100vh;
-      min-height: 100svh;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      border-radius: 0 !important;
+    body.invitation-locked {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      touch-action: none !important;
     }
-    :fullscreen { background: #fbf5ea; }
-    :fullscreen body { min-height: 100%; }
-    @media (max-height: 650px) { .envelope-scene { height:260px; transform:scale(.88); transform-origin:top center; margin-bottom:-28px; } }
-    @media (prefers-reduced-motion: reduce) { #envelope-gate, .envelope-letter, .envelope-flap, .envelope-seal { transition-duration:.01ms; } }
+    #cover-section {
+      cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+    }
 
   </style>
 </head>
@@ -306,7 +277,7 @@ content="summary_large_image">
 
   <!-- Background wedding song: keep music2.mp3 in the same GitHub folder as index.html. -->
   <audio id="bg-music" loop preload="auto">
-    <source src="./music2.mp3?v=2" type="audio/mpeg" />
+    <source src="./music2.mp3?v=3" type="audio/mpeg" />
   </audio>
 
   <!-- Minimal Discreet Floating Sound Toggle Button (Top-Right Corner Only) -->
@@ -340,29 +311,6 @@ content="summary_large_image">
   <!-- ========================================================================
        MAIN TOP-TO-BOTTOM SCROLLABLE DIGITAL WEDDING INVITATION
        ======================================================================== -->
-  <!-- Opening envelope shown before the invitation. The first tap also starts the song. -->
-  <div id="envelope-gate" role="dialog" aria-modal="true" aria-label="Open Kiran and Ananya wedding invitation">
-    <div class="envelope-stage">
-      <p class="envelope-kicker">A special invitation for you</p>
-      <button id="envelope-open-btn" class="envelope-button" type="button" aria-label="Open the wedding invitation for Kiran and Ananya">
-        <div class="envelope-scene" aria-hidden="true">
-          <div class="envelope-letter">
-            <div class="letter-monogram">WITH LOVE & BLESSINGS</div>
-            <div class="letter-names">Kiran <span style="font-size:.72em">&amp;</span> Ananya</div>
-            <div class="letter-date">11 FEBRUARY 2027</div>
-            <div style="margin-top:13px;color:#9b7b43;font-size:19px">✦</div>
-          </div>
-          <div class="envelope-back"></div>
-          <div class="envelope-front"></div>
-          <div class="envelope-flap"></div>
-          <div class="envelope-seal">K <span style="font-size:.65em">&amp;</span> A</div>
-        </div>
-        <div class="envelope-instruction">Tap to open</div>
-      </button>
-      <p style="margin-top:18px;color:rgba(91,65,25,.72);font:400 13px 'Cormorant Garamond',serif;font-style:italic;letter-spacing:.04em">You are warmly invited to celebrate our wedding</p>
-    </div>
-  </div>
-
   <main class="invitation-sheet min-h-screen sm:my-6 sm:rounded-3xl">
     <div class="gold-inner-frame m-2.5 sm:m-4 rounded-2xl overflow-hidden">
 
@@ -448,7 +396,7 @@ content="summary_large_image">
             Wedding Invitation
           </p>
 
-          <h1 class="font-calligraphy gold-foil-text text-[58px] sm:text-[70px] md:text-[94px] leading-[1.08] py-1">
+          <h1 class="couple-name gold-foil-text text-[58px] sm:text-[70px] md:text-[94px] leading-[1.08] py-1">
             Kiran
           </h1>
 
@@ -458,9 +406,7 @@ content="summary_large_image">
             <span class="h-[1px] w-12 sm:w-16 bg-gradient-to-l from-transparent to-[#b48228]"></span>
           </div>
 
-          <h1 class="font-calligraphy gold-foil-text text-[58px] sm:text-[70px] md:text-[94px] leading-[1.08] py-1">
-            Ananya
-          </h1>
+          <h1 class="couple-name gold-foil-text text-[58px] sm:text-[70px] md:text-[94px] leading-[1.08] py-1">Ananya</h1>
 
           <!-- Vertical Gold Pipe Date Pill (Inspired by Cover Card) -->
           <div class="mt-7 inline-flex items-center gap-3 sm:gap-4 px-6 py-2.5 rounded-full border border-[#b48228]/50 bg-[#fbf5ea]/75 backdrop-blur-xs shadow-sm">
@@ -563,7 +509,7 @@ content="summary_large_image">
 
         <!-- Groom -->
         <div class="relative z-10">
-          <h3 class="font-calligraphy gold-foil-text text-6xl sm:text-7xl leading-tight py-1">
+          <h3 class="couple-name gold-foil-text text-6xl sm:text-7xl leading-tight py-1">
             Kiran
           </h3>
           <p class="mt-2 max-w-lg mx-auto font-editorial text-base sm:text-lg text-[#5c4016] leading-relaxed">
@@ -580,9 +526,7 @@ content="summary_large_image">
 
         <!-- Bride -->
         <div class="relative z-10">
-          <h3 class="font-calligraphy gold-foil-text text-6xl sm:text-7xl leading-tight py-1">
-            Ananya
-          </h3>
+          <h3 class="couple-name gold-foil-text text-6xl sm:text-7xl leading-tight py-1">Ananya</h3>
           <p class="mt-2 max-w-lg mx-auto font-editorial text-base sm:text-lg text-[#5c4016] leading-relaxed">
             (D/o Shri Ramachandran P V and Smt. Sugatha Ramachandran,<br class="hidden sm:inline" />
             Oorjjha, Thiruvannur, Kozhikode 673029)
@@ -680,7 +624,7 @@ content="summary_large_image">
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span id="save-calendar-label">Save to Google Calendar</span>
+              <span id="save-calendar-label">Add to Calendar</span>
             </a>
           </div>
         </div>
@@ -762,9 +706,6 @@ content="summary_large_image">
       const soundToggleBtn = document.getElementById('sound-toggle');
       const iconOn = document.getElementById('icon-sound-on');
       const iconOff = document.getElementById('icon-sound-off');
-      const openInviteBtn = document.getElementById('open-invite-btn');
-      const envelopeGate = document.getElementById('envelope-gate');
-      const envelopeOpenBtn = document.getElementById('envelope-open-btn');
       const toastMsg = document.getElementById('toast-msg');
 
       let isPlaying = false;
@@ -839,49 +780,75 @@ content="summary_large_image">
         });
       }
 
-      // The envelope is the entry point. This user tap starts the song and
-      // reveals the existing invitation after the opening animation.
-      if (envelopeOpenBtn) {
-        envelopeOpenBtn.addEventListener('click', () => {
-          // Request browser fullscreen immediately during the user's click.
-          // Use the no-argument form for better compatibility across desktop browsers.
-          const pageRoot = document.documentElement;
-          if (!document.fullscreenElement && typeof pageRoot.requestFullscreen === 'function') {
-            try {
-              const fullscreenRequest = pageRoot.requestFullscreen();
-              if (fullscreenRequest && typeof fullscreenRequest.catch === 'function') {
-                fullscreenRequest.catch((error) => {
-                  console.info('Fullscreen mode was not granted by this browser:', error);
-                });
-              }
-            } catch (error) {
-              console.info('Fullscreen mode is unavailable in this browser:', error);
-            }
-          }
-          document.body.classList.add('invitation-fullscreen');
-
-          startRomanticMusic();
-          envelopeGate.classList.add('envelope-open');
-          soundToggleBtn.hidden = false;
-          window.setTimeout(() => {
-            envelopeGate.classList.add('is-dismissed');
-            document.body.classList.remove('invitation-locked');
-            window.setTimeout(() => envelopeGate.remove(), 900);
-          }, 1250);
-        }, { once: true });
-      }
-
-      // This remains the only music control after opening: pause and resume.
+      // The sound icon remains the only music control: pause and resume.
       soundToggleBtn.addEventListener('click', (event) => {
         event.stopPropagation();
         toggleRomanticMusic();
       });
 
-      // The main invitation button also starts music and opens the details.
-      openInviteBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const hostsSection = document.getElementById('hosts-section');
-        if (hostsSection) hostsSection.scrollIntoView({ behavior: 'smooth' });
+      // The cover stays fixed until the visitor taps anywhere on it.
+      // The tap starts the song, unlocks scrolling, and gently scrolls down.
+      const coverSection = document.getElementById('cover-section');
+      let invitationOpened = false;
+
+      const preventPreTapScroll = (event) => {
+        if (!invitationOpened) event.preventDefault();
+      };
+      const preventPreTapKeys = (event) => {
+        if (!invitationOpened && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+          event.preventDefault();
+        }
+      };
+
+      // Block every common scroll input until the cover receives its first tap.
+      window.addEventListener('wheel', preventPreTapScroll, { passive: false });
+      window.addEventListener('touchmove', preventPreTapScroll, { passive: false });
+      window.addEventListener('keydown', preventPreTapKeys, { passive: false });
+
+      const openInvitationFromFirstTap = (event) => {
+        if (invitationOpened) return;
+        invitationOpened = true;
+
+        // Request browser fullscreen directly inside the user's first tap.
+        // Supported on desktop Chrome/Edge and many Android browsers.
+        // iOS Safari does not expose fullscreen for ordinary web pages.
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            const fullscreenRequest = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+            if (fullscreenRequest && typeof fullscreenRequest.catch === 'function') {
+              fullscreenRequest.catch(() => {
+                // Keep the invitation usable if the browser declines fullscreen.
+              });
+            }
+          }
+        } catch (fullscreenError) {
+          // Fullscreen is optional; opening the invitation must still continue.
+        }
+
+        // Start playback directly inside the user's tap gesture so mobile browsers
+        // are more likely to allow audio. Any tap anywhere on the page opens it.
+        startRomanticMusic();
+
+        document.documentElement.classList.remove('invitation-locked');
+        document.body.classList.remove('invitation-locked');
+
+        window.removeEventListener('wheel', preventPreTapScroll);
+        window.removeEventListener('touchmove', preventPreTapScroll);
+        window.removeEventListener('keydown', preventPreTapKeys);
+
+        // Reveal the invitation automatically; the visitor does not need to scroll.
+        window.setTimeout(() => {
+          const gentleScroll = Math.min(130, Math.round(window.innerHeight * 0.16));
+          window.scrollTo({ top: gentleScroll, behavior: 'smooth' });
+        }, 80);
+      };
+
+      // Capture the first tap anywhere, not only taps directly on the cover.
+      // Pointer events cover touch, mouse, and pen on current mobile and desktop browsers.
+      document.addEventListener('pointerdown', openInvitationFromFirstTap, {
+        capture: true,
+        once: true,
+        passive: true
       });
 
       /* ----------------------------------------------------------------------
@@ -1016,18 +983,27 @@ content="summary_large_image">
 
       /* ----------------------------------------------------------------------
          PLATFORM-SPECIFIC CALENDAR ACTION
-         Android -> Google Calendar; iOS/iPadOS -> Apple Calendar event (.ics)
+         Android -> Google Calendar event form.
+         iOS/iPadOS -> Apple Calendar via a webcal subscription URL (no .ics download).
          ---------------------------------------------------------------------- */
       const saveCalendarLink = document.getElementById('save-calendar-link');
       const saveCalendarLabel = document.getElementById('save-calendar-label');
-      const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      const ua = navigator.userAgent || '';
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(ua) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-      if (isAppleMobile && saveCalendarLink && saveCalendarLabel) {
-        saveCalendarLink.href = './wedding-invitation.ics';
-        saveCalendarLink.removeAttribute('target');
-        saveCalendarLink.removeAttribute('rel');
-        saveCalendarLabel.textContent = 'Save to Apple Calendar';
+      if (saveCalendarLink && saveCalendarLabel) {
+        if (isAppleMobile) {
+          saveCalendarLink.href = 'webcal://kiran-weds-ananya.github.io/KiranAnanya/wedding-invitation.ics';
+          saveCalendarLink.removeAttribute('target');
+          saveCalendarLink.removeAttribute('rel');
+          saveCalendarLabel.textContent = 'Add to Apple Calendar';
+        } else {
+          saveCalendarLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Wedding%20of%20Kiran%20%26%20Ananya&dates=20270211T064500Z%2F20270211T071500Z&details=Muhurtham%20between%2012%3A15%20PM%20and%2012%3A45%20PM%20IST.&location=Miami%20Convention%20Center%2C%20Thalakkulathur%2C%20Andikode%2C%20Kozhikode&ctz=Asia%2FKolkata';
+          saveCalendarLink.target = '_blank';
+          saveCalendarLink.rel = 'noopener noreferrer';
+          saveCalendarLabel.textContent = 'Save to Google Calendar';
+        }
       }
 
       /* ----------------------------------------------------------------------
