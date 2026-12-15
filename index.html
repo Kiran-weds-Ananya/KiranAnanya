@@ -787,9 +787,8 @@ content="summary_large_image">
         toggleRomanticMusic();
       });
 
-      // The cover stays fixed until the visitor taps anywhere on it.
-      // The tap starts the song, unlocks scrolling, and gently scrolls down.
-      const coverSection = document.getElementById('cover-section');
+      // Keep the invitation locked until the first trusted click event.
+      // The same click gesture starts music, requests fullscreen, and opens the page.
       let invitationOpened = false;
 
       const preventPreTapScroll = (event) => {
@@ -801,73 +800,50 @@ content="summary_large_image">
         }
       };
 
-      // Block every common scroll input until the cover receives its first tap.
       window.addEventListener('wheel', preventPreTapScroll, { passive: false });
       window.addEventListener('touchmove', preventPreTapScroll, { passive: false });
       window.addEventListener('keydown', preventPreTapKeys, { passive: false });
 
-      const openInvitationFromFirstTap = (event) => {
+      function openInvitationOnFirstClick(event) {
         if (invitationOpened) return;
         invitationOpened = true;
 
-        // Request browser fullscreen directly inside the user's first tap.
-        // Supported on desktop Chrome/Edge and many Android browsers.
-        // iOS Safari does not expose fullscreen for ordinary web pages.
+        // Fullscreen must be requested synchronously during the user's click.
+        // Android Chrome/desktop Chromium may support this; iOS Safari does not
+        // allow normal webpages to force browser fullscreen.
         try {
-          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            const fullscreenRequest = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+          const root = document.documentElement;
+          if (!document.fullscreenElement && root.requestFullscreen) {
+            const fullscreenRequest = root.requestFullscreen({ navigationUI: 'hide' });
             if (fullscreenRequest && typeof fullscreenRequest.catch === 'function') {
-              fullscreenRequest.catch(() => {
-                // Keep the invitation usable if the browser declines fullscreen.
-              });
+              fullscreenRequest.catch(() => {});
             }
           }
         } catch (fullscreenError) {
-          // Fullscreen is optional; opening the invitation must still continue.
+          // Continue opening if fullscreen is unavailable.
         }
 
-        // Do not start audio on pointerdown: some mobile browsers/WebViews do not
-        // treat this event as an allowed media-playback gesture. Audio is started
-        // from the trusted click event below, matching the working music button.
+        // Start audio within this same trusted click. If the music icon was
+        // clicked, its own click handler below starts it instead.
+        const clickedMusicButton = event.target && event.target.closest && event.target.closest('#sound-toggle');
+        if (!clickedMusicButton) startRomanticMusic();
 
+        // Unlock only now, after the first click—not on page load or touchstart.
         document.documentElement.classList.remove('invitation-locked');
         document.body.classList.remove('invitation-locked');
-
         window.removeEventListener('wheel', preventPreTapScroll);
         window.removeEventListener('touchmove', preventPreTapScroll);
         window.removeEventListener('keydown', preventPreTapKeys);
 
-        // Reveal the invitation automatically; the visitor does not need to scroll.
         window.setTimeout(() => {
           const gentleScroll = Math.min(130, Math.round(window.innerHeight * 0.16));
           window.scrollTo({ top: gentleScroll, behavior: 'smooth' });
         }, 80);
-      };
+      }
 
-      // Capture the first tap anywhere, not only taps directly on the cover.
-      // Pointer events cover touch, mouse, and pen on current mobile and desktop browsers.
-      document.addEventListener('pointerdown', openInvitationFromFirstTap, {
-        capture: true,
-        once: true,
-        passive: true
-      });
+      // One first-click handler controls opening, fullscreen, scroll and music.
+      document.addEventListener('click', openInvitationOnFirstClick, { capture: true });
 
-      // Start music on the corresponding trusted click. Mobile browsers commonly
-      // permit HTMLAudioElement.play() from click even when pointerdown is rejected.
-      // Capture runs before page controls; ignore the music button itself because
-      // its own click handler already handles play/pause.
-      const startMusicFromFirstClick = (event) => {
-        if (event.target && event.target.closest && event.target.closest('#sound-toggle')) return;
-        startRomanticMusic();
-      };
-      document.addEventListener('click', startMusicFromFirstClick, {
-        capture: true,
-        once: true
-      });
-
-      /* ----------------------------------------------------------------------
-         2. LIVE FALLING BLUSH-PINK LOTUS PETALS & GOLDEN SPARKLES CANVAS
-         ---------------------------------------------------------------------- */
       const canvas = document.getElementById('petals-canvas');
       const ctx = canvas.getContext('2d');
       let width = (canvas.width = window.innerWidth);
