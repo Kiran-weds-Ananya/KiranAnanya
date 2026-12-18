@@ -178,16 +178,33 @@ content="summary_large_image">
       box-shadow: inset 0 0 0 4px rgba(252, 246, 235, 0.5), inset 0 0 0 5px rgba(180, 130, 40, 0.3);
     }
 
-    /* Scroll Reveal Animation States */
-    .reveal-section {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
+    /* Keep every section laid out and visible from the first paint.
+       This prevents content from appearing in pieces on slow connections. */
+    .reveal-section,
     .reveal-section.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
+      transition: none;
+      visibility: visible;
+    }
+
+    /* Explicit canvas dimensions prevent the browser's default 300x150 canvas
+       box from flashing before JavaScript initializes it. */
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Reserve a stable cover height across desktop and mobile viewports. */
+    #cover-section {
+      min-height: 94vh;
+      min-height: 94svh;
     }
 
     /* Gentle Floating Lotus Motion */
@@ -284,6 +301,14 @@ content="summary_large_image">
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto !important; }
+      .ambient-shimmer,
+      .lotus-sway,
+      .lotus-sway-reverse,
+      .music-pulse,
+      .scroll-arrow {
+        animation: none !important;
+      }
+      #petals-canvas { display: none !important; }
     }
 
   </style>
@@ -298,7 +323,7 @@ content="summary_large_image">
   <canvas id="petals-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-30"></canvas>
 
   <!-- Background wedding song: keep music2.mp3 in the same GitHub folder as index.html. -->
-  <audio id="bg-music" loop preload="auto">
+  <audio id="bg-music" loop preload="none">
     <source src="./music2.mp3?v=3" type="audio/mpeg" />
   </audio>
 
@@ -912,14 +937,28 @@ content="summary_large_image">
       document.addEventListener('click', openInvitationOnFirstClick, { capture: true });
 
       const canvas = document.getElementById('petals-canvas');
-      const ctx = canvas.getContext('2d');
-      let width = (canvas.width = window.innerWidth);
-      let height = (canvas.height = window.innerHeight);
+      const ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
+      let width = Math.max(1, window.innerWidth);
+      let height = Math.max(1, window.innerHeight);
+      let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      });
+      function resizePetalCanvas() {
+        if (!canvas || !ctx) return;
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
+
+      resizePetalCanvas();
+      window.addEventListener('resize', resizePetalCanvas, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        window.setTimeout(resizePetalCanvas, 120);
+      }, { passive: true });
 
       const petalColors = [
         'rgba(246, 194, 200, 0.82)',
@@ -1007,6 +1046,7 @@ content="summary_large_image">
       for (let i = 0; i < sparkleCount; i++) particles.push(new FallingElement(true));
 
       function animatePetals() {
+        if (!ctx) return;
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < particles.length; i++) {
           particles[i].update();
@@ -1015,27 +1055,17 @@ content="summary_large_image">
         requestAnimationFrame(animatePetals);
       }
 
-      window.addEventListener('load', () => {
-        animatePetals();
+      // Start the lightweight decoration as soon as the DOM script runs;
+      // do not wait for the music or every external asset to finish downloading.
+      if (ctx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        requestAnimationFrame(animatePetals);
+      }
+
+      /* All invitation sections remain visible immediately.
+         No IntersectionObserver is needed, avoiding hidden content on slow devices. */
+      document.querySelectorAll('.reveal-section').forEach((el) => {
+        el.classList.add('is-visible');
       });
-
-
-      /* ----------------------------------------------------------------------
-         3. SMOOTH SCROLL-REVEAL INTERSECTION OBSERVER
-         ---------------------------------------------------------------------- */
-      const revealEls = document.querySelectorAll('.reveal-section');
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.14 }
-      );
-      revealEls.forEach((el) => observer.observe(el));
 
 
       /* ----------------------------------------------------------------------
